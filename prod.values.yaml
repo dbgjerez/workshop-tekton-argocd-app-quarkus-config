@@ -2,3 +2,6 @@ service:
   version: 22
 deployment:
   replicas: 3
+
+configMap:
+  folder: prod

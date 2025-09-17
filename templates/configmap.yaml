@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.service.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    name: {{ .Values.service.name | quote }}
+    app: {{ .Values.service.name | quote }}
+    version: {{ .Values.service.version | quote }}
+data:
+  {{- $base := required "configMap.glob es obligatorio" .Values.configMap.glob }}
+  {{- $folder := required "configMap.folder es obligatorio" .Values.configMap.folder }}
+  {{- $dir := printf "%s/%s" (trimSuffix "/" $base) (trimPrefix "/" $folder) }}
+  {{- $pattern := printf "%s/*.properties" $dir }}  {{/* <-- aquí el wildcard */}}
+  {{- $files := .Files.Glob $pattern }}
+  {{- if not $files }}{{ fail (printf "No hay ficheros que coincidan con: %s" $pattern) }}{{- end }}
+  {{- $files.AsConfig | nindent 2 }}
